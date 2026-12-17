@@ -2,6 +2,8 @@
 
 Free GST invoice, quotation and receipt generator. Runs entirely in the browser: no backend, no accounts, no tracking. Part of the ATom suite, powered by profitai.in.
 
+**Live:** https://aicodedecode.github.io/atom-invoice/
+
 **Features**
 
 - Tax invoices, quotations and receipts with live preview
