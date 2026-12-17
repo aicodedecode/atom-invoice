@@ -386,9 +386,9 @@ function niceDate(v){if(!v)return '—';var d=new Date(v+'T00:00:00');return isN
 function render(){
  var c=collect(),t=compute(),T=c.m.type||'invoice';
  var titles={invoice:'Tax invoice',quotation:'Quotation',receipt:'Receipt'};
+ var k=t.subtotal>0?(t.subtotal-t.dAmt)/t.subtotal:1;
  var lines=[];
  t.rows.forEach(function(r,i){
-  var k=t.subtotal>0?(t.subtotal-t.dAmt)/t.subtotal:1;
   var tx=r.amt*k;
   lines.push('<tr><td class="c mono">'+(i+1)+'</td><td class="desc">'+(esc(r.desc)||'<span class="dempty" style="padding:0">Item '+(i+1)+'</span>')+'</td>'
    +'<td class="mono">'+(esc(r.hsn)||'—')+'</td>'
@@ -437,7 +437,7 @@ function render(){
   +'<p class="pm">'+(c.s.gstin?'GSTIN '+esc(c.s.gstin):'')+'</p></div></div>'
   +'<table class="ditems"><thead><tr><th class="c">#</th><th>Item</th><th>HSN/SAC</th><th class="r">Qty</th><th class="r">Rate</th><th class="c">GST</th><th class="r">Amount</th></tr></thead><tbody>'+lines+'</tbody></table>'
   +'<div class="dtotals"><div class="slab"><h4 style="font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dac);margin-bottom:5px">'+(c.m.mode==='inter'?'IGST summary':'GST summary')+'</h4>'
-  +(slabRows||'<table><tr><td class="dempty" style="padding:4px 0">No GST yet</td></tr></table>')+'</div>'
+  +'<table>'+(slabRows||'<tr><td class="dempty" style="padding:4px 0">No GST yet</td></tr>')+'</table></div>'
   +'<div class="sum">'
   +'<div class="row"><span>Subtotal</span><span>₹'+fmt(t.subtotal)+'</span></div>'
   +(t.disc?'<div class="row"><span>Discount ('+t.disc+'%)</span><span>− ₹'+fmt(t.dAmt)+'</span></div>':'')
