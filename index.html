@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATom Invoice — free GST invoice generator</title>
+<meta name="description" content="Create GST invoices, quotations and receipts free, right in your browser. Ready templates, UPI QR, one-click PDF. No signup, your data never leaves your device.">
+<meta name="theme-color" content="#0a0b0e">
+<meta property="og:title" content="ATom Invoice — free GST invoice generator">
+<meta property="og:description" content="GST invoices, quotations, receipts. Templates, UPI QR, one-click PDF. Free, private, no signup.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d0f12'/%3E%3Cg stroke='%23E6B450' fill='none' stroke-width='3'%3E%3Cellipse cx='32' cy='32' rx='21' ry='8.5'/%3E%3Cellipse cx='32' cy='32' rx='21' ry='8.5' transform='rotate(60 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='21' ry='8.5' transform='rotate(120 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='6' fill='%23E6B450'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#0a0b0e; --panel:rgba(255,255,255,.03); --panel2:rgba(255,255,255,.055);
+  --line:rgba(255,255,255,.09); --line2:rgba(230,180,80,.3);
+  --text:#ece9e2; --muted:#9b968b; --dim:#6d6960;
+  --accent:#E6B450; --accent-soft:rgba(230,180,80,.1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.55;min-height:100vh}
+::selection{background:rgba(230,180,80,.25)}
+a{color:inherit;text-decoration:none}
+.bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.bgfx .g1{position:absolute;width:55vw;height:55vw;top:-22vw;right:-12vw;border-radius:50%;
+  background:radial-gradient(circle,rgba(230,180,80,.06),transparent 62%);filter:blur(28px)}
+.bgfx .g2{position:absolute;width:40vw;height:40vw;bottom:-15vw;left:-10vw;border-radius:50%;
+  background:radial-gradient(circle,rgba(120,140,160,.045),transparent 60%);filter:blur(24px)}
+
+nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  padding:13px clamp(16px,4vw,44px);background:rgba(10,11,14,.6);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:600}
+.brand svg{width:30px;height:30px;display:block}
+.brand b{font-size:15px}.brand i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim);letter-spacing:.6px}
+.nact{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;font-size:13px;
+  font-weight:500;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text);
+  font-family:'Inter',sans-serif;transition:.2s}
+.btn:hover{border-color:var(--line2)}
+.btn.solid{background:var(--accent);color:#161206;border-color:var(--accent)}
+.btn.solid:hover{box-shadow:0 8px 26px rgba(230,180,80,.2);transform:translateY(-1px)}
+.btn.ghost{border:none;background:none;color:var(--muted)}
+.btn.ghost:hover{color:var(--text)}
+
+.wrap{max-width:1460px;margin:0 auto;padding:26px clamp(16px,3vw,40px) 70px;
+  display:grid;grid-template-columns:minmax(390px,470px) 1fr;gap:30px;align-items:start}
+@media(max-width:1080px){.wrap{grid-template-columns:1fr}}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:16px}
+.card h2{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;color:var(--accent);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.card h2 .hint{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:.3px;text-transform:none}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;min-width:0}
+.f label{font-size:11.5px;color:var(--muted);letter-spacing:.2px}
+.f input,.f textarea,.f select{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:9px;
+  color:var(--text);font-size:13.5px;padding:9px 11px;font-family:'Inter',sans-serif;width:100%;outline:none;transition:border .2s}
+.f textarea{resize:vertical;min-height:56px}
+.f input:focus,.f textarea:focus,.f select:focus{border-color:rgba(230,180,80,.45)}
+.f input::placeholder,.f textarea::placeholder{color:var(--dim)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);
+  color:var(--muted);font-size:12.5px;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s}
+.seg button.on{background:var(--accent-soft);border-color:var(--line2);color:var(--accent)}
+.tiny{font-size:11px;color:var(--dim)}
+
+/* items */
+.irow{display:grid;grid-template-columns:26px 1fr 84px 74px 92px 70px 92px 26px;gap:6px;align-items:center;margin-bottom:7px}
+.irow .no{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);text-align:center}
+.irow input,.irow select{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:8px;
+  color:var(--text);font-size:12.5px;padding:8px 8px;width:100%;outline:none;font-family:'Inter',sans-serif}
+.irow input:focus,.irow select:focus{border-color:rgba(230,180,80,.45)}
+.irow .amt{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden}
+.ihead{display:grid;grid-template-columns:26px 1fr 84px 74px 92px 70px 92px 26px;gap:6px;margin-bottom:6px}
+.ihead span{font-size:10px;color:var(--dim);letter-spacing:.4px;text-transform:uppercase}
+.ihead span:nth-child(2){text-align:left}.ihead span:nth-child(7){text-align:right}
+.x{width:24px;height:24px;border-radius:7px;border:1px solid var(--line);background:none;color:var(--dim);
+  cursor:pointer;font-size:13px;line-height:1}
+.x:hover{color:#e0705c;border-color:rgba(224,112,92,.4)}
+.addrow{margin-top:4px;padding:8px 14px;font-size:12.5px}
+@media(max-width:640px){.ihead{display:none}.irow{grid-template-columns:1fr 70px 84px 24px;grid-auto-rows:auto}
+ .irow .no,.irow .hsn,.irow .gst{display:none}}
+
+/* preview */
+.pvwrap{position:sticky;top:76px}
+.pvbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pvbar .t{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:1px}
+.themepick{display:flex;gap:6px}
+.themepick button{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);
+  color:var(--muted);font-size:11.5px;cursor:pointer}
+.themepick button.on{color:var(--accent);border-color:var(--line2);background:var(--accent-soft)}
+
+.doc{--dbg:#fff;--dtx:#181818;--dac:#a4771d;--dline:#e5e2da;--dmu:#666;
+  background:var(--dbg);color:var(--dtx);border-radius:10px;padding:clamp(22px,3.4vw,44px);
+  max-width:840px;margin:0 auto;font-size:13px;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.doc.t-midnight{--dbg:#101216;--dtx:#ece9e2;--dac:#e6b450;--dline:rgba(255,255,255,.13);--dmu:#9b968b}
+.doc.t-paper{--dac:#a4771d}
+.doc.t-mono{--dac:#181818;--dbg:#fff;--dline:#111}
+.dhead{display:flex;justify-content:space-between;gap:24px;padding-bottom:16px;border-bottom:2px solid var(--dac);flex-wrap:wrap}
+.dhead h1{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.dhead .daddr{color:var(--dmu);font-size:12px;margin-top:4px;white-space:pre-line;max-width:300px}
+.dhead .dmeta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dmu);margin-top:5px}
+.dhead .right{text-align:right;min-width:220px}
+.dtype{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--dac)}
+.dmetatab{margin-top:8px;font-size:12px}
+.dmetatab div{display:flex;justify-content:space-between;gap:16px;padding:3px 0;border-bottom:1px dashed var(--dline)}
+.dmetatab span:first-child{color:var(--dmu)}
+.dmetatab span:last-child{font-family:'JetBrains Mono',monospace}
+.dparties{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+.dparties h4{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dac);margin-bottom:5px}
+.dparties p{font-size:12.5px;white-space:pre-line}
+.dparties .pm{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dmu);margin-top:4px}
+table.ditems{width:100%;border-collapse:collapse;margin-top:4px}
+.ditems th{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dac);
+  border-bottom:1.5px solid var(--dac);padding:7px 6px;text-align:left;font-weight:600}
+.ditems td{padding:8px 6px;border-bottom:1px solid var(--dline);font-size:12.5px;vertical-align:top}
+.ditems .r{text-align:right}.ditems .c{text-align:center}
+.ditems .mono{font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.ditems td.desc{max-width:280px}
+.dempty{color:var(--dmu);text-align:center;padding:18px;font-size:12px}
+.dtotals{display:flex;justify-content:space-between;gap:24px;margin-top:14px;flex-wrap:wrap}
+.slab{font-size:11.5px;min-width:250px;flex:1}
+.slab table{width:100%;border-collapse:collapse}
+.slab td{padding:3px 0;border-bottom:1px dashed var(--dline)}
+.slab .r{text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px}
+.sum{min-width:280px;flex:0 0 auto}
+.sum .row{display:flex;justify-content:space-between;gap:20px;padding:4.5px 0;font-size:12.5px}
+.sum .row span:first-child{color:var(--dmu)}
+.sum .row.mono span:last-child{font-family:'JetBrains Mono',monospace;font-size:12px}
+.sum .grand{border-top:2px solid var(--dac);margin-top:7px;padding-top:9px;display:flex;justify-content:space-between;
+  font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px}
+.sum .grand span:last-child{font-family:'JetBrains Mono',monospace}
+.dwords{margin-top:14px;font-size:11.5px;color:var(--dmu);font-style:italic}
+.dpay{display:flex;gap:20px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--dline)}
+.dpay img{width:92px;height:92px;image-rendering:pixelated}
+.dpay .t{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dac);margin-bottom:4px}
+.dpay .vpa{font-family:'JetBrains Mono',monospace;font-size:12px}
+.dnotes{margin-top:14px;font-size:11.5px;color:var(--dmu);white-space:pre-line}
+.dfoot{margin-top:22px;padding-top:10px;border-top:1px solid var(--dline);font-size:10px;color:var(--dmu);
+  font-family:'JetBrains Mono',monospace;letter-spacing:.4px}
+
+footer{border-top:1px solid var(--line);padding:22px clamp(16px,4vw,44px);display:flex;
+  justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+footer a{color:var(--accent)}
+
+/* saved */
+details.saved{margin-bottom:16px}
+details.saved summary{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--muted);
+  padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);list-style:none}
+details.saved summary::-webkit-details-marker{display:none}
+.svlist{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.svrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;
+  border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12.5px;cursor:pointer}
+.svrow:hover{border-color:var(--line2)}
+.svrow .n{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--dim)}
+.svrow .del{border:none;background:none;color:var(--dim);cursor:pointer;font-size:14px}
+.svrow .del:hover{color:#e0705c}
+
+/* toast */
+#toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,80px);background:#15171c;border:1px solid var(--line2);
+  color:var(--text);padding:10px 20px;border-radius:12px;font-size:13px;transition:transform .35s;z-index:90;opacity:.97}
+#toast.show{transform:translate(-50%,0)}
+
+/* print */
+@media print{
+  @page{margin:11mm}
+  body{background:#fff}
+  nav,.noprint,footer,.bgfx,#toast{display:none!important}
+  .wrap{display:block;padding:0;max-width:none}
+  .pvwrap{position:static}
+  .doc{box-shadow:none;border-radius:0;max-width:none;padding:0;--dbg:#fff;--dtx:#181818;--dac:#8a6a1f;--dline:#d8d4cb;--dmu:#666}
+  .doc.t-midnight{--dbg:#fff;--dtx:#181818}
+}
+</style>
+</head>
+<body>
+<div class="bgfx"><div class="g1"></div><div class="g2"></div></div>
+
+<nav class="noprint">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#E6B450" fill="none" stroke-width="3"><ellipse cx="32" cy="32" rx="21" ry="8.5"/><ellipse cx="32" cy="32" rx="21" ry="8.5" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="21" ry="8.5" transform="rotate(120 32 32)"/></g><circle cx="32" cy="32" r="6" fill="#E6B450"/></svg>
+    <div><b>ATom Invoice</b><br><i>powered by profitai.in</i></div>
+  </div>
+  <div class="nact">
+    <a class="btn ghost" href="https://aicodedecode.github.io/portfolio/" target="_blank" rel="noopener">More ATom tools ↗</a>
+    <button class="btn" id="saveBtn">Save</button>
+    <button class="btn solid" id="pdfBtn">Download PDF</button>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="noprint">
+    <details class="saved"><summary>Saved invoices <span class="tiny" id="svCount"></span></summary>
+      <div class="svlist" id="svList"></div>
+    </details>
+
+    <div class="card">
+      <h2>Your business <span class="hint">saved on this device</span></h2>
+      <div class="frow">
+        <div class="f"><label>Business name</label><input id="s_name" placeholder="Your business"></div>
+        <div class="f"><label>GSTIN</label><input id="s_gstin" placeholder="22AAAAA0000A1Z5"></div>
+      </div>
+      <div class="f"><label>Address</label><textarea id="s_addr" placeholder="Street, city, state, PIN"></textarea></div>
+      <div class="frow">
+        <div class="f"><label>Phone</label><input id="s_phone" placeholder="+91 ..."></div>
+        <div class="f"><label>Email</label><input id="s_email" placeholder="you@business.in"></div>
+      </div>
+      <div class="f"><label>UPI ID (adds a scan-to-pay QR on the invoice)</label><input id="s_upi" placeholder="yourname@upi"></div>
+    </div>
+
+    <div class="card">
+      <h2>Bill to</h2>
+      <div class="frow">
+        <div class="f"><label>Client name</label><input id="c_name" placeholder="Client / company"></div>
+        <div class="f"><label>GSTIN (optional)</label><input id="c_gstin"></div>
+      </div>
+      <div class="f"><label>Address</label><textarea id="c_addr"></textarea></div>
+      <div class="frow">
+        <div class="f"><label>Phone</label><input id="c_phone"></div>
+        <div class="f"><label>Email</label><input id="c_email"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Document</h2>
+      <div class="f"><label>Type</label>
+        <div class="seg" id="docType">
+          <button class="on" data-v="invoice">Tax invoice</button>
+          <button data-v="quotation">Quotation</button>
+          <button data-v="receipt">Receipt</button>
+        </div>
+      </div>
+      <div class="frow3">
+        <div class="f"><label>Number</label><input id="i_no" value="INV-001"></div>
+        <div class="f"><label>Date</label><input id="i_date" type="date"></div>
+        <div class="f"><label>Due date</label><input id="i_due" type="date"></div>
+      </div>
+      <div class="frow">
+        <div class="f"><label>Place of supply (state)</label><input id="i_pos" placeholder="Delhi"></div>
+        <div class="f"><label>GST type</label>
+          <select id="g_mode">
+            <option value="intra">CGST + SGST (same state)</option>
+            <option value="inter">IGST (other state / UT)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Items <span class="hint">qty × rate × GST</span></h2>
+      <div class="ihead"><span>#</span><span>Item</span><span>HSN/SAC</span><span>Qty</span><span>Rate ₹</span><span>GST %</span><span style="text-align:right">Amount</span><span></span></div>
+      <div id="items"></div>
+      <button class="btn addrow" id="addRow">+ Add item</button>
+      <div class="frow" style="margin-top:14px">
+        <div class="f"><label>Discount on subtotal %</label><input id="o_disc" type="number" min="0" max="100" step="any" value="0"></div>
+        <div class="f"><label>Round off total</label>
+          <select id="o_round"><option value="1">Yes</option><option value="0">No</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Notes & terms</h2>
+      <div class="f"><textarea id="o_notes" placeholder="Payment terms, bank details, thank-you note...">Payment due within 15 days. Thank you for your business.</textarea></div>
+    </div>
+  </div>
+
+  <div class="pvwrap">
+    <div class="pvbar noprint">
+      <span class="t">LIVE PREVIEW · PRINTS ON A4</span>
+      <div class="themepick" id="themePick">
+        <button data-v="paper" class="on">Paper</button>
+        <button data-v="midnight">Midnight</button>
+        <button data-v="mono">Mono</button>
+      </div>
+    </div>
+    <div class="doc t-paper" id="doc"></div>
+  </div>
+</div>
+
+<footer class="noprint">
+  <span>ATom Tools · <a href="https://profitai.in" target="_blank" rel="noopener">powered by profitai.in</a></span>
+  <span>Runs entirely in your browser. No accounts, no tracking, free.</span>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+var docType='invoice', theme='paper';
+
+function fmt(n){return new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n||0)}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+var ONES=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+var TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function three(n){var s='';if(n>=100){s+=ONES[Math.floor(n/100)]+' hundred';n%=100;if(n)s+=' and ';}
+ if(n>=20){s+=TENS[Math.floor(n/10)];if(n%10)s+=' '+ONES[n%10];}else if(n>0)s+=ONES[n];return s;}
+function inWords(num){
+ num=Math.round(num*100)/100;
+ var rupees=Math.floor(num),paise=Math.round((num-rupees)*100),parts=[];
+ var cr=Math.floor(rupees/1e7);rupees%=1e7;
+ var lk=Math.floor(rupees/1e5);rupees%=1e5;
+ var th=Math.floor(rupees/1e3);rupees%=1e3;
+ if(cr)parts.push(three(cr)+' crore');if(lk)parts.push(three(lk)+' lakh');
+ if(th)parts.push(three(th)+' thousand');if(rupees)parts.push(three(rupees));
+ var s=parts.length?parts.join(' '):'zero';
+ s=s.charAt(0).toUpperCase()+s.slice(1)+' rupees';
+ if(paise)s+=' and '+three(paise)+' paise';
+ return s+' only';
+}
+
+function addRow(d){
+ d=d||{};
+ var el=document.createElement('div');el.className='irow';
+ el.innerHTML='<span class="no"></span>'
+  +'<input class="desc" placeholder="Service or item" value="'+(d.desc?esc(d.desc):'')+'">'
+  +'<input class="hsn" placeholder="—" value="'+(d.hsn?esc(d.hsn):'')+'">'
+  +'<input class="qty" type="number" min="0" step="any" placeholder="1" value="'+(d.qty!=null?d.qty:'')+'">'
+  +'<input class="rate" type="number" min="0" step="any" placeholder="0" value="'+(d.rate!=null?d.rate:'')+'">'
+  +'<select class="gst">'+[0,5,12,18,28].map(function(g){var s=(d.gst!=null?d.gst:18)==g?' selected':'';return '<option value="'+g+'"'+s+'>'+g+'%</option>';}).join('')+'</select>'
+  +'<span class="amt">—</span>'
+  +'<button class="x" title="Remove">✕</button>';
+ $('items').appendChild(el);renumber();
+}
+function renumber(){var rows=document.querySelectorAll('#items .irow');
+ rows.forEach(function(r,i){r.querySelector('.no').textContent=i+1;});
+}
+function readRows(){var out=[];document.querySelectorAll('#items .irow').forEach(function(r){
+ var q=parseFloat(r.querySelector('.qty').value)||0,ra=parseFloat(r.querySelector('.rate').value)||0;
+ out.push({desc:r.querySelector('.desc').value,hsn:r.querySelector('.hsn').value,qty:q,rate:ra,
+  gst:parseFloat(r.querySelector('.gst').value),amt:q*ra});});return out;}
+
+function compute(){
+ var rows=readRows(),disc=parseFloat($('o_disc').value)||0;
+ var subtotal=rows.reduce(function(a,r){return a+r.amt;},0);
+ var dAmt=subtotal*disc/100,k=subtotal>0?(subtotal-dAmt)/subtotal:1;
+ var taxable=subtotal-dAmt,gstTotal=0,slabs={};
+ rows.forEach(function(r){
+  var t=r.amt*k,g=t*r.gst/100;gstTotal+=g;
+  if(!slabs[r.gst])slabs[r.gst]={tax:0,gst:0};
+  slabs[r.gst].tax+=t;slabs[r.gst].gst+=g;
+ });
+ var total=taxable+gstTotal,round=0,grand=total;
+ if($('o_round').value==='1'){grand=Math.round(total);round=grand-total;}
+ return {rows:rows,disc:disc,subtotal:subtotal,dAmt:dAmt,taxable:taxable,gstTotal:gstTotal,
+  slabs:slabs,total:total,round:round,grand:grand};
+}
+
+function collect(){
+ return {s:{name:$('s_name').value,addr:$('s_addr').value,gstin:$('s_gstin').value,phone:$('s_phone').value,email:$('s_email').value,upi:$('s_upi').value},
+  c:{name:$('c_name').value,addr:$('c_addr').value,gstin:$('c_gstin').value,phone:$('c_phone').value,email:$('c_email').value},
+  m:{no:$('i_no').value,date:$('i_date').value,due:$('i_due').value,pos:$('i_pos').value,mode:$('g_mode').value,type:docType},
+  o:{disc:$('o_disc').value,round:$('o_round').value,notes:$('o_notes').value,theme:theme},
+  rows:readRows()};
+}
+function apply(d){
+ $('s_name').value=d.s.name;$('s_addr').value=d.s.addr;$('s_gstin').value=d.s.gstin;
+ $('s_phone').value=d.s.phone;$('s_email').value=d.s.email;$('s_upi').value=d.s.upi;
+ $('c_name').value=d.c.name;$('c_addr').value=d.c.addr;$('c_gstin').value=d.c.gstin;
+ $('c_phone').value=d.c.phone;$('c_email').value=d.c.email;
+ $('i_no').value=d.m.no;$('i_date').value=d.m.date;$('i_due').value=d.m.due;
+ $('i_pos').value=d.m.pos;$('g_mode').value=d.m.mode;
+ $('o_disc').value=d.o.disc;$('o_round').value=d.o.round;$('o_notes').value=d.o.notes;
+ docType=d.m.type||'invoice';theme=d.o.theme||'paper';
+ setSeg('docType',docType);setSeg('themePick',theme);
+ $('items').innerHTML='';(d.rows&&d.rows.length?d.rows:[{}]).forEach(addRow);
+ persist();update();
+}
+
+function persist(){try{var c=collect();localStorage.setItem('atom_invoice_profile',
+ JSON.stringify({s:c.s,m:{no:c.m.no,pos:c.m.pos,mode:c.m.mode},o:c.o}));}catch(e){}}
+
+function niceDate(v){if(!v)return '—';var d=new Date(v+'T00:00:00');return isNaN(d)?v:
+ d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
+
+function render(){
+ var c=collect(),t=compute(),T=c.m.type||'invoice';
+ var titles={invoice:'Tax invoice',quotation:'Quotation',receipt:'Receipt'};
+ var lines=[];
+ t.rows.forEach(function(r,i){
+  var k=t.subtotal>0?(t.subtotal-t.dAmt)/t.subtotal:1;
+  var tx=r.amt*k;
+  lines.push('<tr><td class="c mono">'+(i+1)+'</td><td class="desc">'+(esc(r.desc)||'<span class="dempty" style="padding:0">Item '+(i+1)+'</span>')+'</td>'
+   +'<td class="mono">'+(esc(r.hsn)||'—')+'</td>'
+   +'<td class="r mono">'+r.qty+'</td><td class="r mono">'+fmt(r.rate)+'</td>'
+   +'<td class="c mono">'+r.gst+'%</td><td class="r mono">'+fmt(tx)+'</td></tr>');
+ });
+ if(!lines.length)lines='<tr><td colspan="7" class="dempty">Add an item on the left to see it here.</td></tr>';
+
+ var slabRows='';
+ Object.keys(t.slabs).sort(function(a,b){return a-b;}).forEach(function(g){
+  var sl=t.slabs[g];
+  if(c.m.mode==='inter'){
+   slabRows+='<tr><td>IGST '+g+'% on '+fmt(sl.tax)+'</td><td class="r">'+fmt(sl.gst)+'</td></tr>';
+  }else{
+   slabRows+='<tr><td>CGST '+g/2+'% on '+fmt(sl.tax)+'</td><td class="r">'+fmt(sl.gst/2)+'</td></tr>'
+    +'<tr><td>SGST '+g/2+'% on '+fmt(sl.tax)+'</td><td class="r">'+fmt(sl.gst/2)+'</td></tr>';
+  }
+ });
+
+ var qr='';
+ if(c.s.upi&&t.grand>0&&typeof qrcode!=='undefined'){
+  try{
+   var upi='upi://pay?pa='+encodeURIComponent(c.s.upi)+'&pn='+encodeURIComponent(c.s.name||'Payee')
+    +'&am='+t.grand.toFixed(2)+'&cu=INR&tn='+encodeURIComponent(c.m.no||'');
+   var q=qrcode(0,'M');q.addData(upi);q.make();
+   qr='<div class="dpay"><img alt="UPI QR" src="'+q.createDataURL(4,8)+'"><div><div class="t">Scan to pay</div>'
+    +'<div class="vpa">'+esc(c.s.upi)+'</div><div class="pm" style="color:var(--dmu);font-size:11px;margin-top:3px">Any UPI app · '+fmt(t.grand)+'</div></div></div>';
+  }catch(e){}
+ }
+
+ $('doc').className='doc t-'+theme;
+ $('doc').innerHTML=
+  '<div class="dhead"><div><h1>'+ (esc(c.s.name)||'Your business') +'</h1>'
+  +'<p class="daddr">'+ (esc(c.s.addr)||'Add your address on the left') +'</p>'
+  +'<p class="dmeta">'+[c.s.gstin?'GSTIN '+esc(c.s.gstin):'',c.s.phone,c.s.email].filter(Boolean).join(' · ')+'</p></div>'
+  +'<div class="right"><div class="dtype">'+titles[T]+'</div>'
+  +'<div class="dmetatab">'
+  +'<div><span>Number</span><span>'+ (esc(c.m.no)||'—') +'</span></div>'
+  +'<div><span>Date</span><span>'+niceDate(c.m.date)+'</span></div>'
+  +(T!=='quotation'?'<div><span>Due date</span><span>'+niceDate(c.m.due)+'</span></div>':'')
+  +(c.m.pos?'<div><span>Place of supply</span><span>'+esc(c.m.pos)+'</span></div>':'')
+  +'</div></div></div>'
+  +'<div class="dparties"><div><h4>Bill to</h4><p>'+ (esc(c.c.name)||'Client name') +'</p>'
+  +'<p class="pm">'+(c.c.gstin?'GSTIN '+esc(c.c.gstin)+' · ':'')+(c.c.phone||'')+(c.c.phone&&c.c.email?' · ':'')+(c.c.email||'')+'</p></div>'
+  +'<div><h4>From</h4><p>'+ (esc(c.s.name)||'Your business') +'</p>'
+  +'<p class="pm">'+(c.s.gstin?'GSTIN '+esc(c.s.gstin):'')+'</p></div></div>'
+  +'<table class="ditems"><thead><tr><th class="c">#</th><th>Item</th><th>HSN/SAC</th><th class="r">Qty</th><th class="r">Rate</th><th class="c">GST</th><th class="r">Amount</th></tr></thead><tbody>'+lines+'</tbody></table>'
+  +'<div class="dtotals"><div class="slab"><h4 style="font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dac);margin-bottom:5px">'+(c.m.mode==='inter'?'IGST summary':'GST summary')+'</h4>'
+  +(slabRows||'<table><tr><td class="dempty" style="padding:4px 0">No GST yet</td></tr></table>')+'</div>'
+  +'<div class="sum">'
+  +'<div class="row"><span>Subtotal</span><span>₹'+fmt(t.subtotal)+'</span></div>'
+  +(t.disc?'<div class="row"><span>Discount ('+t.disc+'%)</span><span>− ₹'+fmt(t.dAmt)+'</span></div>':'')
+  +'<div class="row"><span>Taxable value</span><span>₹'+fmt(t.taxable)+'</span></div>'
+  +'<div class="row"><span>'+(c.m.mode==='inter'?'IGST':'CGST + SGST')+'</span><span>₹'+fmt(t.gstTotal)+'</span></div>'
+  +'<div class="row"><span>Total</span><span>₹'+fmt(t.total)+'</span></div>'
+  +(t.round?'<div class="row"><span>Round off</span><span>'+(t.round>0?'+':'−')+' ₹'+fmt(Math.abs(t.round))+'</span></div>':'')
+  +'<div class="grand"><span>Grand total</span><span>₹'+fmt(t.grand)+'</span></div>'
+  +'</div></div>'
+  +'<p class="dwords">'+inWords(t.grand)+'</p>'
+  +qr
+  +'<div class="dnotes">'+(esc(c.o.notes)||'')+'</div>'
+  +'<div class="dfoot">Created with ATom Invoice · powered by profitai.in</div>';
+}
+
+function update(){persist();
+ var t=compute();
+ var rows=document.querySelectorAll('#items .irow');
+ rows.forEach(function(r){
+  var q=parseFloat(r.querySelector('.qty').value)||0,ra=parseFloat(r.querySelector('.rate').value)||0;
+  r.querySelector('.amt').textContent='₹'+fmt(q*ra);
+ });
+ render();
+}
+
+function setSeg(id,v){document.querySelectorAll('#'+id+' button').forEach(function(b){
+ b.classList.toggle('on',b.dataset.v===v);});}
+
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');
+ setTimeout(function(){t.classList.remove('show');},1800);}
+
+/* saved invoices */
+function saved(){try{return JSON.parse(localStorage.getItem('atom_invoice_saved')||'[]')}catch(e){return[]}}
+function renderSaved(){
+ var list=saved();$('svCount').textContent=list.length?('· '+list.length):'';
+ $('svList').innerHTML=list.length?'':'<div class="svrow" style="cursor:default"><span class="tiny">Nothing saved yet. Fill an invoice and press Save.</span></div>';
+ list.slice().reverse().forEach(function(sv,ri){
+  var i=list.length-1-ri;
+  var el=document.createElement('div');el.className='svrow';
+  el.innerHTML='<span>'+esc(sv.label)+'</span><span class="n">'+esc(sv.no)+'</span><button class="del" title="Delete">✕</button>';
+  el.addEventListener('click',function(e){
+   if(e.target.classList.contains('del')){list.splice(i,1);
+    localStorage.setItem('atom_invoice_saved',JSON.stringify(list));renderSaved();return;}
+   apply(sv.data);toast('Loaded '+sv.no);window.scrollTo({top:0,behavior:'smooth'});
+  });
+  $('svList').appendChild(el);
+ });
+}
+
+/* wire up */
+document.querySelectorAll('.seg,.themepick').forEach(function(seg){
+ seg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  setSeg(seg.id,b.dataset.v);
+  if(seg.id==='docType')docType=b.dataset.v;else theme=b.dataset.v;
+  update();});
+});
+$('addRow').addEventListener('click',function(){addRow();update();});
+$('items').addEventListener('input',update);
+$('items').addEventListener('click',function(e){
+ if(e.target.classList.contains('x')){e.target.closest('.irow').remove();renumber();update();}
+});
+['s_name','s_addr','s_gstin','s_phone','s_email','s_upi','c_name','c_addr','c_gstin','c_phone','c_email',
+ 'i_no','i_date','i_due','i_pos','g_mode','o_disc','o_round','o_notes'].forEach(function(id){
+ $(id).addEventListener('input',update);$(id).addEventListener('change',update);});
+$('pdfBtn').addEventListener('click',function(){window.print();});
+$('saveBtn').addEventListener('click',function(){
+ var c=collect(),t=compute(),list=saved();
+ var label=(c.c.name||'Unnamed client')+' · ₹'+fmt(t.grand);
+ list.push({label:label,no:c.m.no||'—',date:c.m.date,when:new Date().toISOString(),data:c});
+ try{localStorage.setItem('atom_invoice_saved',JSON.stringify(list));renderSaved();
+  toast('Saved. '+c.m.no+' is on this device.');
+  $('i_no').value='INV-'+String(list.length+1).padStart(3,'0');update();
+ }catch(e){toast('Could not save (storage full)');}
+});
+
+/* init */
+(function(){
+ var today=new Date(),due=new Date(Date.now()+15*864e5);
+ $('i_date').value=today.toISOString().slice(0,10);
+ $('i_due').value=due.toISOString().slice(0,10);
+ try{var p=JSON.parse(localStorage.getItem('atom_invoice_profile')||'null');
+  if(p){$('s_name').value=p.s.name||'';$('s_addr').value=p.s.addr||'';$('s_gstin').value=p.s.gstin||'';
+   $('s_phone').value=p.s.phone||'';$('s_email').value=p.s.email||'';$('s_upi').value=p.s.upi||'';
+   if(p.m){$('i_no').value=p.m.no||'INV-001';$('i_pos').value=p.m.pos||'';$('g_mode').value=p.m.mode||'intra';}
+   if(p.o){$('o_disc').value=p.o.disc!=null?p.o.disc:0;$('o_round').value=p.o.round!=null?p.o.round:1;$('o_notes').value=p.o.notes||'';}}
+ }catch(e){}
+ addRow();renumber();renderSaved();update();
+})();
+</script>
+</body>
+</html>
